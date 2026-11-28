@@ -43,6 +43,11 @@ untracked settings or secret stores.
 Empty and unknown values fail startup. The base settings select `Gateway,Receiver`.
 Disabled feature controllers are removed from routing and return `404`.
 
+[Feature composition](AppHost.Features.cs) uses an early-return helper for each role and keeps
+shared Signal account/group prerequisites between receiver registration and gateway services.
+`AddBackgroundFeatures` adds the supervisor, including the existing metadata worker, after the
+role registrations. Receiver-only listener configuration lives in [gRPC composition](AppHost.Grpc.cs).
+
 The [group controller](Controllers/GroupsController.cs) returns typed JSON/no-content results.
 Automatic request validation uses `application/problem+json`; the scoped
 [group exception handler](Services/GroupsApiExceptionHandler.cs) maps unknown groups/deliveries to

@@ -67,11 +67,14 @@ public static partial class AppHost
             // Feature registration
             AddFeatures(builder, enabledFeatures);
 
+            // Background feature registration
+            AddBackgroundFeatures(builder, enabledFeatures);
+
             // Web API registration
             AddWebApi(builder, enabledFeatures);
 
             // Transport registration
-            var servesGrpc = ConfigureGrpc(builder, enabledFeatures, logger);
+            var servesGrpc = AddGrpc(builder, enabledFeatures, logger);
 
             // Build
             var app = builder.Build();

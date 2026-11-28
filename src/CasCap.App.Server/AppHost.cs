@@ -73,6 +73,9 @@ public static partial class AppHost
             // Web API registration
             AddWebApi(builder, enabledFeatures);
 
+            // MCP registration
+            AddMcp(builder, enabledFeatures);
+
             // Transport registration
             var servesGrpc = AddGrpc(builder, enabledFeatures, logger);
 

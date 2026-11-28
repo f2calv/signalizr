@@ -5,27 +5,31 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.Net.Http.Headers;
 using ModelContextProtocol.AspNetCore;
 
-namespace CasCap.Extensions;
+namespace CasCap;
 
-/// <summary>Registers and maps only the explicitly enabled MCP tools and prompts.</summary>
-public static class McpServiceExtensions
+public static partial class AppHost
 {
     /// <summary>Adds the opt-in MCP services alongside the gateway and receiver.</summary>
     /// <remarks>
     /// Enabling MCP requires <see cref="ApiAuthConfig"/>; startup fails when its credentials are missing.
     /// </remarks>
-    public static IServiceCollection AddSignalizrMcp(
-        this IServiceCollection services, IConfiguration configuration, IReadOnlySet<string> enabledFeatures)
+    /// <param name="builder">Application builder.</param>
+    /// <param name="enabledFeatures">Validated effective roles.</param>
+    internal static void AddMcp(
+        WebApplicationBuilder builder,
+        HashSet<string> enabledFeatures
+    )
     {
         if (!enabledFeatures.Contains(FeatureNames.Mcp))
-            return services;
+            return;
 
+        var services = builder.Services;
         services.AddCasCapConfiguration<ApiAuthConfig>();
         services.AddAuthentication(BasicAuthenticationHandler.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, BasicAuthenticationHandler>(BasicAuthenticationHandler.SchemeName, null);
         services.AddAuthorization();
 
-        var mcpConfig = configuration.GetSection(McpConfig.ConfigurationSectionName)
+        var mcpConfig = builder.Configuration.GetSection(McpConfig.ConfigurationSectionName)
             .Get<McpConfig>() ?? new McpConfig();
         var mcp = services.AddMcpServer()
             .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
@@ -38,23 +42,26 @@ public static class McpServiceExtensions
         if (mcpConfig.MessageSendingEnabled)
             mcp.WithTools<SignalizrMcpMessagingService>();
 
-        return services;
     }
 
     /// <summary>Omits the endpoint entirely when the MCP role is disabled.</summary>
-    public static IEndpointRouteBuilder MapSignalizrMcp(
-        this IEndpointRouteBuilder endpoints, IReadOnlySet<string> enabledFeatures)
+    /// <param name="app">Built application.</param>
+    /// <param name="enabledFeatures">Validated effective roles.</param>
+    internal static void MapMcp(
+        WebApplication app,
+        HashSet<string> enabledFeatures
+    )
     {
-        if (enabledFeatures.Contains(FeatureNames.Mcp))
-            // This operator-only endpoint has no browser client or cross-origin use case.
-            endpoints.MapGroup(McpRoutes.Endpoint)
-                .AddEndpointFilter((context, next) =>
-                    context.HttpContext.Request.Headers.ContainsKey(HeaderNames.Origin)
-                        ? ValueTask.FromResult<object?>(TypedResults.StatusCode(StatusCodes.Status403Forbidden))
-                        : next(context))
-                .RequireAuthorization()
-                .MapMcp();
+        if (!enabledFeatures.Contains(FeatureNames.Mcp))
+            return;
 
-        return endpoints;
+        // This operator-only endpoint has no browser client or cross-origin use case.
+        app.MapGroup(McpRoutes.Endpoint)
+            .AddEndpointFilter((context, next) =>
+                context.HttpContext.Request.Headers.ContainsKey(HeaderNames.Origin)
+                    ? ValueTask.FromResult<object?>(TypedResults.StatusCode(StatusCodes.Status403Forbidden))
+                    : next(context))
+            .RequireAuthorization()
+            .MapMcp();
     }
 }

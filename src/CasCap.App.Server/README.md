@@ -48,6 +48,10 @@ shared Signal account/group prerequisites between receiver registration and gate
 `AddBackgroundFeatures` adds the supervisor, including the existing metadata worker, after the
 role registrations. Receiver-only listener configuration lives in [gRPC composition](AppHost.Grpc.cs).
 
+[MCP composition](AppHost.Mcp.cs) directly owns role-gated tool/prompt registration and authorized
+route mapping. Its registration follows HTTP setup, preserving the existing authentication timing;
+[endpoint composition](AppHost.Endpoints.cs) invokes its mapping after controllers.
+
 The [group controller](Controllers/GroupsController.cs) returns typed JSON/no-content results.
 Automatic request validation uses `application/problem+json`; the scoped
 [group exception handler](Services/GroupsApiExceptionHandler.cs) maps unknown groups/deliveries to

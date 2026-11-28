@@ -1,5 +1,4 @@
 using CasCap.Common.Extensions;
-using CasCap.Extensions;
 using System.Text.Json.Serialization;
 
 namespace CasCap;
@@ -21,6 +20,5 @@ public static partial class AppHost
             options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         builder.Services.AddProblemDetails();
         builder.Services.AddExceptionHandler<GroupsApiExceptionHandler>();
-        builder.Services.AddSignalizrMcp(builder.Configuration, enabledFeatures);
     }
 }

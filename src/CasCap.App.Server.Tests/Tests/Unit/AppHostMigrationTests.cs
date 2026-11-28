@@ -5,13 +5,21 @@ namespace CasCap.Tests;
 public sealed class AppHostMigrationTests
 {
     [Theory]
+    [InlineData(null, true)]
+    [InlineData(null, false)]
+    [InlineData("", true)]
+    [InlineData("", false)]
+    [InlineData(" \t ", true)]
+    [InlineData(" \t ", false)]
+    [InlineData(" , ", true)]
+    [InlineData(" , ", false)]
     [InlineData("unknown", true)]
     [InlineData("unknown", false)]
     [InlineData("Gateway,DbMigrator", true)]
     [InlineData("Gateway,DbMigrator", false)]
-    public void ApplyMigrationOverride(string selection, bool migrateArgument)
+    public void ApplyMigrationOverride(string? selection, bool migrateArgument)
     {
-        var configured = new FeatureConfig { EnabledFeatures = selection };
+        var configured = new FeatureConfig { EnabledFeatures = selection! };
 
         if (migrateArgument)
             Assert.Equal([FeatureNames.DbMigrator], AppHost.ApplyMigrationOverride(configured, migrateArgument));

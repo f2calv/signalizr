@@ -17,11 +17,15 @@ public sealed record FeatureConfig
 
     /// <summary>Parses <see cref="EnabledFeatures"/> into a case-insensitive set of feature names.</summary>
     /// <exception cref="InvalidOperationException">
-    /// Thrown when <see cref="EnabledFeatures"/> is empty or contains a value not present in
+    /// Thrown when <see cref="EnabledFeatures"/> is null, empty or contains a value not present in
     /// <see cref="FeatureNames.ValidNames"/>.
     /// </exception>
     public HashSet<string> GetEnabledFeatures()
     {
+        if (string.IsNullOrWhiteSpace(EnabledFeatures))
+            throw new InvalidOperationException(
+                $"No features are enabled. Valid names: {string.Join(", ", FeatureNames.ValidNames)}.");
+
         var features = EnabledFeatures
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);

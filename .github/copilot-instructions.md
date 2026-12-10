@@ -48,6 +48,8 @@ documentation there rather than in these repository-specific constraints.
 - Update the EF Core runtime, Design, InMemory and Sqlite packages, `dotnet-ef` and
   `Npgsql.EntityFrameworkCore.PostgreSQL` as a compatible family. Validate both the PostgreSQL
   and SQLite persistence adapters when the family changes.
+- Retain PostgreSQL 18 for local Compose. PostgreSQL 19 is deferred until a separately approved
+  major upgrade validates the persistence adapter; keep its dependency pull request open.
 - Change shared build/deploy orchestration and its tests in the central `containers-workflows`
   skill, not in this repository's root shims.
 - This repository owns and publishes `CasCap.Signalizr.Client`, `CasCap.Signalizr.Client.Testing`,

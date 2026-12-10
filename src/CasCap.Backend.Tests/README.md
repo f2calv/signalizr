@@ -11,8 +11,10 @@ host; its Debug build requires the declared adjacent shared-library and Agent Ru
 Release builds resolve the same dependencies from NuGet; see
 [host prerequisites](../CasCap.App.Server/README.md#run).
 
-MCP and REST fixtures open local HTTP listeners. Persistence fixtures use EF Core InMemory or
+MCP and REST fixtures open local HTTP listeners. Default persistence fixtures use EF Core InMemory or
 in-memory SQLite; no external PostgreSQL, Redis, Azure credential or Signal wrapper is required.
+An additional migration case requires an explicitly owned disposable PostgreSQL target and skips
+when it is not configured.
 Source includes test configuration files, but these fixtures use synthetic options and fake gateways.
 
 ## Tests
@@ -31,13 +33,13 @@ Source includes test configuration files, but these fixtures use synthetic optio
 | `SignalizrClientExtensionsTests` | 8 | 8 | Best-effort interactions, cancellation and startup group checks |
 | `SignalizrMetricsTests` | 3 | 3 | Instrument units/descriptions, backlog gauge and outbound counters |
 | `SubscriberConfigValidatorTests` | 3 | 4 | Subscriber groups must be served groups, matched exactly, and never empty |
-| `GroupNameMigrationTests` | 1 | 1 | SQLite migration preserves rows across schema transitions and rollback |
+| `GroupNameMigrationTests` | 1 | 2 | SQLite and opt-in disposable PostgreSQL migrations preserve rows, mixed writers and rollback |
 | `PersistenceModelTests` | 1 | 1 | Data assembly, exact migration identifiers and model/snapshot consistency without database access |
 | `GroupRestTests` | 1 | 5 | Exact group-name query routing over local HTTP |
 | `InboundGrpcServiceTests` | 9 | 11 | Quiet/blocked-write acknowledgement expiry, healthy idle streams, independent consumers, duplicate identity/refusal, request EOF/failure and cancellation |
 | `SignalizrClientTransportTests` | 3 | 3 | gRPC liveness budgets, unchanged REST transport and a loopback HTTP/2 peer that ignores keepalive pings |
 | `SignalizrMcpTests` | 25 | 41 | Authentication, feature gates, status, groups, bounded history, prompts and controlled sending |
-| **Total** | **115** | **146** | |
+| **Total** | **115** | **147** | |
 
 Counts are statically derived from facts, theories and inline data, not observed test results.
 These fixtures do not establish production-scale reliability, long-running stability or loss
@@ -47,9 +49,9 @@ behavior during a real wrapper outage.
 
 | Category | Expanded cases | Scope |
 | --- | ---: | --- |
-| `Integration` | 51 | Local HTTP REST/MCP fixtures, HTTP/2 transport, SQLite schema migrations and offline EF metadata |
+| `Integration` | 63 | Local HTTP REST/MCP fixtures, service-level gRPC, HTTP/2 transport, relational schema migrations and offline EF metadata |
 
-The remaining 95 cases have no category trait, including the service-level gRPC fixtures.
+The remaining 84 cases have no category trait.
 Filtering out `Category=Integration` therefore does not mean “no database-backed fixture.”
 
 `PersistenceModelTests` uses the [Data design-time factory](../CasCap.Data/SignalizrDbContextDesignTimeFactory.cs)
@@ -57,7 +59,11 @@ to inspect metadata only. It does not connect to PostgreSQL or apply migrations.
 
 ## Skipped Tests
 
-No declared skips or credential-dependent skip conditions.
+One PostgreSQL migration case skips unless `SIGNALIZR_TEST_POSTGRES` is set. The test accepts only
+`127.0.0.1` and a database name prefixed `signalizr_release_test_`; supply the connection string
+through the test process environment after provisioning an owned disposable target. It applies
+and rolls back migrations and writes synthetic rows, so never point it at development or retained
+data. The test does not create or delete the database; the caller owns provisioning and cleanup.
 
 ## Layout
 

@@ -35,5 +35,5 @@ and does not initialize the application. Applying migrations is a separate appro
 through the host's finite migration mode, not this listing command.
 
 The [backend test guide](../CasCap.Backend.Tests/README.md) covers offline assembly/model discovery,
-SQLite schema transitions and application delivery behavior. SQLite and InMemory checks do not
-establish PostgreSQL transaction or deployment safety.
+SQLite schema transitions, opt-in disposable PostgreSQL migration compatibility and application
+delivery behavior. These fixtures do not establish production transaction or deployment safety.

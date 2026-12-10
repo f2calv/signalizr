@@ -17,12 +17,15 @@ hosted services so no external Signal, database, gRPC or Agent Runtime dependenc
 fixture replaces sending and group resolution with fakes and stores synthetic attachment rows in an
 isolated EF Core InMemory database.
 The configuration guard test exercises a missing Key Vault name and does not contact Azure.
+Migration precedence cases bind synthetic JSON through the real configuration bootstrap before
+selecting roles, use an assembly without user secrets, and dispose configuration before removing
+their individually owned settings files.
 
 ## Tests
 
 | Class | Method count | Test-case count | Description |
 | --- | ---: | ---: | --- |
-| `AppHostMigrationTests` | 1 | 12 | Explicit migration overrides null, empty and invalid daemon roles; normal selection rejects them and configured roles remain unchanged |
+| `AppHostMigrationTests` | 1 | 12 | Real JSON bootstrap precedes migration override of null, empty and invalid daemon roles; normal selection rejects them and configured roles remain unchanged |
 | `FeatureConfigTests` | 11 | 25 | Validates missing, null, empty, unknown, case-insensitive, MCP-dependent and exclusive Comms/migration feature configuration |
 | `HostStartupTests` | 2 | 2 | Verifies lifecycle options, infrastructure/controller services, and the startup health endpoint |
 | `CommsHostStartupTests` | 2 | 2 | Verifies a `Comms`-only host registers the agent responder without gateway roles and with stream consumption off |
@@ -37,7 +40,7 @@ Counts are derived from `[Fact]`, `[Theory]` and inline data in source, not an e
 | Category | Test-case count | Purpose |
 | --- | ---: | --- |
 | `Roles` | 12 | Migration-mode precedence and unchanged configured role selections |
-| `Integration` | 30 | In-memory ASP.NET Core host, HTTP contract and dependency-injection checks |
+| `Integration` | 42 | Configuration bootstrap, in-memory ASP.NET Core host, HTTP contract and dependency-injection checks |
 
 ## Skipped Tests
 
@@ -48,6 +51,7 @@ There are no declared skipped tests or credential-dependent skip conditions.
 ```text
 Tests/
 ├── Integration/
+│   ├── AppHostMigrationTests.cs
 │   ├── CommsHostStartupTests.cs
 │   ├── CommsWebApplicationFactory.cs
 │   ├── GatewayApiContractTests.cs
@@ -55,7 +59,6 @@ Tests/
 │   ├── HostStartupTests.cs
 │   └── SignalizrWebApplicationFactory.cs
 └── Unit/
-    ├── AppHostMigrationTests.cs
     ├── FeatureConfigTests.cs
     └── HostApplicationBuilderExtensionsTests.cs
 ```

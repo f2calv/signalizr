@@ -154,7 +154,7 @@ public sealed class SignalizrClient(
             .ConfigureAwait(false);
 
         await foreach (var message in call.ResponseStream
-            .ReadAllAsync(cancellationToken).ConfigureAwait(false))
+            .ReadAllAsync(cancellationToken).WithCancellation(cancellationToken).ConfigureAwait(false))
         {
             yield return new SignalizrMessage
             {

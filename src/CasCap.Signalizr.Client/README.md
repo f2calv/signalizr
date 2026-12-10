@@ -164,6 +164,9 @@ await foreach (var message in client.SubscribeAsync(cancellationToken))
 `ProcessAsync` and `HandleAsync` represent your application's processing; finish it before advancing
 the iterator.
 
+Subscription cancellation is forwarded to the duplex call, response enumeration, and acknowledgement
+writes. Cancelling the supplied token stops a pending read without requiring another message.
+
 Each message is acknowledged when the consumer asks for the next one, so an acknowledgement means
 "the previous message was processed" rather than "it arrived". A consumer that stops enumerating
 leaves the last message unacknowledged, which is correct: it may not have been processed.

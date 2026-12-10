@@ -13,14 +13,14 @@ public static partial class AppHost
     // lack of messages alone must not restart a healthy subscriber.
     private static void MapEndpoints(
         WebApplication app,
-        IReadOnlySet<string> enabledFeatures,
+        HashSet<string> enabledFeatures,
         bool servesGrpc)
     {
         // First, so the summary times the whole pipeline and leaves the exception event to the handler.
         app.UseCasCapRequestLogging();
         app.UseExceptionHandler();
         app.MapControllers();
-        app.MapSignalizrMcp(enabledFeatures);
+        MapMcp(app, enabledFeatures);
 
         if (servesGrpc)
             app.MapGrpcService<InboundGrpcService>();

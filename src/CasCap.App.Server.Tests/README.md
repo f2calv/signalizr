@@ -17,17 +17,21 @@ hosted services so no external Signal, database, gRPC or Agent Runtime dependenc
 fixture replaces sending and group resolution with fakes and stores synthetic attachment rows in an
 isolated EF Core InMemory database.
 The configuration guard test exercises a missing Key Vault name and does not contact Azure.
+Migration precedence cases bind synthetic JSON through the real configuration bootstrap before
+selecting roles, use an assembly without user secrets, and dispose configuration before removing
+their individually owned settings files.
 
 ## Tests
 
 | Class | Method count | Test-case count | Description |
 | --- | ---: | ---: | --- |
-| `FeatureConfigTests` | 11 | 24 | Validates missing, empty, unknown, case-insensitive, MCP-dependent and exclusive Comms/migration feature configuration |
+| `AppHostMigrationTests` | 1 | 12 | Real JSON bootstrap precedes migration override of null, empty and invalid daemon roles; normal selection rejects them and configured roles remain unchanged |
+| `FeatureConfigTests` | 11 | 25 | Validates missing, null, empty, unknown, case-insensitive, MCP-dependent and exclusive Comms/migration feature configuration |
 | `HostStartupTests` | 2 | 2 | Verifies lifecycle options, infrastructure/controller services, and the startup health endpoint |
 | `CommsHostStartupTests` | 2 | 2 | Verifies a `Comms`-only host registers the agent responder without gateway roles and with stream consumption off |
 | `HostApplicationBuilderExtensionsTests` | 1 | 1 | Rejects an Agent Runtime secret prefix without a configured Key Vault |
 | [`GatewayApiContractTests`](Tests/Integration/GatewayApiContractTests.cs) | 8 | 26 | All group operation routes, typed JSON/no-content results, validation Problem Details, error mappings under non-JSON Accept headers, cancellation, feature gating, attachment bytes and API Explorer metadata |
-| **Total** | **24** | **55** | |
+| **Total** | **25** | **68** | |
 
 Counts are derived from `[Fact]`, `[Theory]` and inline data in source, not an execution report.
 
@@ -35,7 +39,8 @@ Counts are derived from `[Fact]`, `[Theory]` and inline data in source, not an e
 
 | Category | Test-case count | Purpose |
 | --- | ---: | --- |
-| `Integration` | 30 | In-memory ASP.NET Core host, HTTP contract and dependency-injection checks |
+| `Roles` | 12 | Migration-mode precedence and unchanged configured role selections |
+| `Integration` | 42 | Configuration bootstrap, in-memory ASP.NET Core host, HTTP contract and dependency-injection checks |
 
 ## Skipped Tests
 
@@ -46,6 +51,7 @@ There are no declared skipped tests or credential-dependent skip conditions.
 ```text
 Tests/
 ├── Integration/
+│   ├── AppHostMigrationTests.cs
 │   ├── CommsHostStartupTests.cs
 │   ├── CommsWebApplicationFactory.cs
 │   ├── GatewayApiContractTests.cs

@@ -77,6 +77,10 @@ Gateway, migration, demo and responder workloads use the same application image.
 feature configuration; the finite migration Job uses `--migrate`. The
 [dashboard guide](../signalizr-dashboards/README.md) explains Grafana discovery.
 
+The explicit `--migrate` argument overrides configured daemon roles before role validation.
+Database and other migration prerequisites remain required; selecting `DbMigrator` through
+configuration without the argument still rejects combination with daemon roles.
+
 ## Configuration
 
 The authoritative [values file](values.yaml) contains workload settings; use the upstream

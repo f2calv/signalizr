@@ -223,7 +223,7 @@ cancellation and a single gateway invocation without sending real messages.
 
 | Component | Source |
 | --- | --- |
-| Registration and route gating | [McpServiceExtensions](../src/CasCap.App.Server/Extensions/McpServiceExtensions.cs) |
+| Registration and route gating | [AppHost MCP composition](../src/CasCap.App.Server/AppHost.Mcp.cs) |
 | Status and group tools | [SignalizrMcpQueryService](../src/CasCap.App.Server/Services/SignalizrMcpQueryService.cs) |
 | Message history tool | [SignalizrMcpMessageHistoryQueryService](../src/CasCap.App.Server/Services/SignalizrMcpMessageHistoryQueryService.cs) |
 | Text-send tool | [SignalizrMcpMessagingService](../src/CasCap.App.Server/Services/SignalizrMcpMessagingService.cs) |

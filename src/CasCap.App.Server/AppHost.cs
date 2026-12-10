@@ -21,8 +21,7 @@ public static partial class AppHost
 
         try
         {
-            var migrateArgument = args.Contains(MigrateArgument, StringComparer.Ordinal);
-            var configurationArgs = args.Where(argument => argument != MigrateArgument).ToArray();
+            var (configurationArgs, migrateArgument) = ParseMigrationMode(args);
 
             // Host builder
             var builder = WebApplication.CreateBuilder(configurationArgs);
@@ -30,9 +29,7 @@ public static partial class AppHost
             // Configuration
             var (appConfig, configuredFeatures, applicationMetadata) = builder.InitializeConfiguration(entryAssembly);
             builder.Services.AddApplicationHostLifecycle(builder.Configuration);
-            HashSet<string> enabledFeatures = migrateArgument
-                ? [with(StringComparer.OrdinalIgnoreCase), FeatureNames.DbMigrator]
-                : configuredFeatures;
+            var enabledFeatures = ApplyMigrationOverride(configuredFeatures, migrateArgument);
             var migrateOnly = enabledFeatures.SetEquals([FeatureNames.DbMigrator]);
 
             // Logging
@@ -70,11 +67,17 @@ public static partial class AppHost
             // Feature registration
             AddFeatures(builder, enabledFeatures);
 
+            // Background feature registration
+            AddBackgroundFeatures(builder, enabledFeatures);
+
             // Web API registration
             AddWebApi(builder, enabledFeatures);
 
+            // MCP registration
+            AddMcp(builder, enabledFeatures);
+
             // Transport registration
-            var servesGrpc = ConfigureGrpc(builder, enabledFeatures, logger);
+            var servesGrpc = AddGrpc(builder, enabledFeatures, logger);
 
             // Build
             var app = builder.Build();

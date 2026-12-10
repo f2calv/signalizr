@@ -611,9 +611,9 @@ public sealed class SignalizrMcpTests
             {
                 EnabledFeatures = mcpEnabled ? "Gateway,Receiver,Mcp" : "Gateway,Receiver"
             }.GetEnabledFeatures();
-            builder.Services.AddSignalizrMcp(builder.Configuration, features);
+            AppHost.AddMcp(builder, features);
             var app = builder.Build();
-            app.MapSignalizrMcp(features);
+            AppHost.MapMcp(app, features);
             var fixture = new Fixture(app, connection, groups);
             try
             {

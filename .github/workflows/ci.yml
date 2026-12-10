@@ -36,7 +36,9 @@ jobs:
     with:
       version: ${{ needs.versioning.outputs.version }}
       solution-name: signalizr.Release.slnx
-      dotnet-test-args: '["--filter-not-trait", "Category=Integration"]'
+      #Reviewed host, HTTP/gRPC, SQLite and fake-Redis fixtures are credential-free.
+      #The disposable PostgreSQL case skips unless its isolated target is explicitly configured.
+      dotnet-test-args: '["--filter-not-trait", "Category=Live", "--environment", "DOTNET_USE_POLLING_FILE_WATCHER=1"]'
 
   helm:
     uses: f2calv/gha-workflows/.github/workflows/helm-lint.yml@v1

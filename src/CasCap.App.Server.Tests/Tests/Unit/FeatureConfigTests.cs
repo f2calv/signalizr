@@ -49,11 +49,12 @@ public sealed class FeatureConfigTests
     }
 
     [Theory]
+    [InlineData(null)]
     [InlineData("")]
     [InlineData(" , ")]
-    public void GetEnabledFeatures_ThrowsWhenEmpty(string value)
+    public void GetEnabledFeatures_ThrowsWhenEmpty(string? value)
     {
-        var config = new FeatureConfig { EnabledFeatures = value };
+        var config = new FeatureConfig { EnabledFeatures = value! };
 
         Assert.Throws<InvalidOperationException>(config.GetEnabledFeatures);
     }

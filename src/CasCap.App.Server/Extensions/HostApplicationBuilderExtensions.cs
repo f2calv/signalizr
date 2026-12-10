@@ -13,8 +13,8 @@ public static class HostApplicationBuilderExtensions
     /// <summary>Adds standard configuration sources and binds application configuration.</summary>
     /// <param name="builder">The host application builder.</param>
     /// <param name="assembly">Assembly used for user-secrets loading.</param>
-    /// <returns>The application configuration, enabled features and deployment metadata.</returns>
-    public static (AppConfig appConfig, HashSet<string> enabledFeatures, ApplicationMetadata applicationMetadata) InitializeConfiguration(
+    /// <returns>The application configuration, configured roles and deployment metadata.</returns>
+    public static (AppConfig appConfig, FeatureConfig configuredFeatures, ApplicationMetadata applicationMetadata) InitializeConfiguration(
         this IHostApplicationBuilder builder,
         Assembly assembly)
     {
@@ -42,7 +42,7 @@ public static class HostApplicationBuilderExtensions
         var applicationMetadata = new ApplicationMetadata(assembly);
         builder.Services.AddSingleton(applicationMetadata);
 
-        return (appConfig, featureConfig.GetEnabledFeatures(), applicationMetadata);
+        return (appConfig, featureConfig, applicationMetadata);
     }
 
     private static bool HasKeyVaultName(IConfiguration configuration) =>

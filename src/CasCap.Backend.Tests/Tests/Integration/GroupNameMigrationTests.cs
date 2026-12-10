@@ -3,25 +3,36 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.Configuration;
+using Npgsql;
+using System.Data.Common;
 using Xunit;
 
 namespace CasCap.Tests;
 
-/// <summary>Validates group-name schema expansion, mixed writers and rollback using a migrated SQLite database.</summary>
+/// <summary>Validates group-name schema expansion, mixed writers and rollback against SQLite and an explicitly isolated PostgreSQL target.</summary>
 [Trait("Category", "Integration")]
 public sealed class GroupNameMigrationTests
 {
-    [Fact]
-    public async Task GroupNameMigration_PreservesRowsAndSynchronizesWriters()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GroupNameMigration_PreservesRowsAndSynchronizesWriters(bool postgres)
     {
         const string PreviousMigration = "20260926033021_AddSelfFlagAndPollVotes";
         const string ExpandMigration = "20260927020916_AddGroupNameToInboundMessages";
         const string ContractMigration = "20261010031316_CompleteInboundMessageGroupName";
         var cancellationToken = TestContext.Current.CancellationToken;
-        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await using DbConnection connection = postgres
+            ? new NpgsqlConnection(GetPostgresConnectionString())
+            : new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync(cancellationToken);
-        var options = new DbContextOptionsBuilder<SignalizrDbContext>().UseSqlite(connection).Options;
-        await using var db = new SignalizrDbContext(options);
+        var options = new DbContextOptionsBuilder<SignalizrDbContext>();
+        if (postgres)
+            options.UseNpgsql(connection);
+        else
+            options.UseSqlite(connection);
+        await using var db = new SignalizrDbContext(options.Options);
         var migrator = db.GetService<IMigrator>();
 
         await migrator.MigrateAsync(PreviousMigration, cancellationToken);
@@ -55,8 +66,10 @@ public sealed class GroupNameMigrationTests
 
         await migrator.MigrateAsync(ContractMigration, cancellationToken);
         Assert.Equal(3, await db.InboundMessages.CountAsync(cancellationToken));
-        Assert.Equal(0L, await ScalarAsync(connection,
-            "SELECT COUNT(*) FROM pragma_table_info('inbound_messages') WHERE name = 'channel'"));
+        var columnCountSql = postgres
+            ? "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'inbound_messages' AND column_name = 'channel'"
+            : "SELECT COUNT(*) FROM pragma_table_info('inbound_messages') WHERE name = 'channel'";
+        Assert.Equal(0L, await ScalarAsync(connection, columnCountSql));
 
         await migrator.MigrateAsync(ExpandMigration, cancellationToken);
         Assert.Equal("My Test Group Name", await ScalarAsync(connection, "SELECT channel FROM inbound_messages WHERE id = 1"));
@@ -68,7 +81,20 @@ public sealed class GroupNameMigrationTests
         Assert.Equal(3, await db.InboundMessages.CountAsync(cancellationToken));
     }
 
-    private static async Task<object?> ScalarAsync(SqliteConnection connection, string sql)
+    private static string GetPostgresConnectionString()
+    {
+        using var configuration = new ConfigurationManager();
+        configuration.AddEnvironmentVariables();
+        var connectionString = configuration["SIGNALIZR_TEST_POSTGRES"];
+        Assert.SkipWhen(string.IsNullOrWhiteSpace(connectionString),
+            "SIGNALIZR_TEST_POSTGRES must identify an owned disposable PostgreSQL database.");
+        var settings = new NpgsqlConnectionStringBuilder(connectionString);
+        Assert.Equal("127.0.0.1", settings.Host);
+        Assert.StartsWith("signalizr_release_test_", settings.Database);
+        return settings.ConnectionString;
+    }
+
+    private static async Task<object?> ScalarAsync(DbConnection connection, string sql)
     {
         await using var command = connection.CreateCommand();
         command.CommandText = sql;

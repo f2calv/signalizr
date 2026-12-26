@@ -114,6 +114,14 @@ public sealed record CommsConfig : IAppConfig
     [Required, MinLength(1)]
     public string StreamKey { get; init; } = "comms:stream:events";
 
+    /// <summary>Approximate maximum number of entries kept in <see cref="StreamKey"/>; older entries are trimmed on write.</summary>
+    /// <remarks>
+    /// Defaults to <c>10000</c>. Trimming also removes entries no consumer has read, so keep it well above
+    /// the largest expected backlog. Used by <see cref="CasCap.Services.CommsStreamSinkService"/>.
+    /// </remarks>
+    [Range(1, int.MaxValue)]
+    public int StreamMaxLength { get; init; } = 10_000;
+
     /// <summary>Whether this instance reads <see cref="StreamKey"/> through <see cref="ConsumerGroup"/>.</summary>
     /// <remarks>
     /// Defaults to <see langword="true"/>. Set it to <see langword="false"/> for a responder that only

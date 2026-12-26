@@ -29,6 +29,9 @@ public sealed class InMemoryCommsRedis : IRemoteCache
     /// <summary>Keys deleted by the consumer, in order.</summary>
     public ConcurrentQueue<string> DeletedKeys { get; } = new();
 
+    /// <summary>Arguments of the last stream append, keyed by parameter name.</summary>
+    public Dictionary<string, object?> LastStreamAdd { get; private set; } = [];
+
     /// <inheritdoc/>
     public IDatabase Db { get; }
 
@@ -105,6 +108,12 @@ public sealed class InMemoryCommsRedis : IRemoteCache
         return [.. entries];
     }
 
+    private RedisValue AppendToStream(MethodInfo method, object?[] args)
+    {
+        LastStreamAdd = method.GetParameters().Zip(args).ToDictionary(pair => pair.First.Name!, pair => pair.Second);
+        return "1-0";
+    }
+
     private long Acknowledge(object? ids)
     {
         RedisValue[] values = ids switch
@@ -143,6 +152,7 @@ public sealed class InMemoryCommsRedis : IRemoteCache
                 (nameof(IDatabase.StreamCreateConsumerGroupAsync), _) => Task.FromResult(true),
                 (nameof(IDatabase.StreamReadGroupAsync), [_, _, _, _, var count, ..]) =>
                     Task.FromResult(owner.ReadStream((int?)count ?? 10)),
+                (nameof(IDatabase.StreamAddAsync), not null) => Task.FromResult(owner.AppendToStream(targetMethod!, args)),
                 (nameof(IDatabase.StreamAcknowledgeAsync), [_, _, var ids, ..]) =>
                     Task.FromResult(owner.Acknowledge(ids)),
                 (nameof(IDatabase.StringGetAsync), [RedisKey key, ..]) =>

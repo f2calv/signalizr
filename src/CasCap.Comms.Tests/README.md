@@ -27,6 +27,7 @@ AI provider.
 | --- | ---: | ---: | --- | --- |
 | `CommunicationsBgServiceTests` | 20 | 25 | Messaging | Inbound admission, duplicate suppression, stale inbound messages ignored, hung inbound handling abandoned, durable attachments, voice-processing modes, transcript echo, reply-queue backpressure, the runtime failure notice, spoken-reply attachment, the monitor notice for a failed spoken reply and answering with stream consumption disabled |
 | `CommunicationsBgServiceStreamTests` | 15 | 19 | Comms | Direct and responder stream delivery, disabled stream turns, direct-delivery sources, monitor routing, stale and throttled drops, cached media, startup retry, the missing-group fault, resubscription, the no-responder inbound behaviour, the inbound filter and poll-vote claiming before the responder |
+| `CommsStreamSinkServiceTests` | 1 | 1 | Comms | Appends events with the configured stream length limit |
 | `SignalMessageDeduplicatorTests` | 9 | 11 | Comms | Redis-backed duplicate Signal message suppression |
 | `MonitorSourcesGroupRouterTests` | 2 | 3 | Comms | Routing of configured operational sources to the monitor group |
 | `CommsEventFormatterTests` | 2 | 2 | Comms | The plain and timestamped direct-send formats |
@@ -37,9 +38,9 @@ AI provider.
 | `TrackedOperationServiceTests` | 2 | 2 | Comms | Tracked-operation progress, completion and timeout messages |
 | `ToolApprovalServiceTests` | 6 | 7 | Approval | Approve and deny votes, the approver allowlist, any-member approval, timeout, an unreachable gateway and question truncation |
 | `ToolApprovalMcpFilterTests` | 3 | 11 | Approval | Gating by attribute and configuration, requester naming from call metadata and refusals that are not errors |
-| **Total** | **77** | **111** | | |
+| **Total** | **78** | **112** | | |
 
-Counts expand the inline-data theories in current source: 111 cases per target framework, or 222
+Counts expand the inline-data theories in current source: 112 cases per target framework, or 224
 across .NET 10 and .NET 11. They are not a claim that the suite was executed during documentation
 maintenance.
 
@@ -62,6 +63,7 @@ No declared skips or credential-dependent skip conditions.
 Tests/
 └── Unit/
     ├── CommsEventFormatterTests.cs
+    ├── CommsStreamSinkServiceTests.cs
     ├── AgentCommsResponderTests.cs
     ├── CommsDebugNotifierTests.cs
     ├── CommunicationsBgServiceStreamTests.cs

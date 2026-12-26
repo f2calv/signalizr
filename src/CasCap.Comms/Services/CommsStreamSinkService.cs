@@ -34,7 +34,8 @@ public sealed partial class CommsStreamSinkService(
             fields = [.. fields, new(nameof(CommsEvent.JsonPayload), @event.JsonPayload)];
 
         var streamKey = commsConfig.Value.StreamKey;
-        var entryId = await remoteCache.Db.StreamAddAsync(streamKey, fields);
+        var entryId = await remoteCache.Db.StreamAddAsync(streamKey, fields,
+            maxLength: commsConfig.Value.StreamMaxLength, useApproximateMaxLength: true);
         LogCommsEventWritten(logger, nameof(CommsStreamSinkService), entryId, @event.Source, streamKey);
     }
 
